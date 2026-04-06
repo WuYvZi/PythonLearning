@@ -1,0 +1,9 @@
+{
+  "trae.tab.cueSuggestFirst": false,
+  "trae.tab.enableCueFlow": false,
+  "trae.tab.enableNotifyCueFlow": false,
+  "trae.tab.test.cueFlowClickActive": false,
+  "trae.tab.showCueFlowIntro": false,
+  "Codegeex.GenerationPreference": "block",
+  "Codegeex.CompletionDelay": 3
+}
