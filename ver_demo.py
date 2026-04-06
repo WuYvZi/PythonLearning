@@ -8,4 +8,6 @@ name = "张三"
 print("姓名：", name)
 
 print("明年年龄：", age + 1)
-print("你好，" + name)
+
+greeting = "你好，" + name
+print(greeting)
