@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Python + AI 学习轨迹 | 每日打卡助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        /* 左侧计划列表 */
+        .plan-sidebar {
+            flex: 1.2;
+            min-width: 280px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            height: fit-content;
+            max-height: 90vh;
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px 20px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .progress-area {
+            padding: 12px 20px 20px;
+            border-bottom: 1px solid #eef2ff;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            width: 0%;
+            height: 100%;
+            border-radius: 40px;
+            transition: width 0.2s ease;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .day-list {
+            overflow-y: auto;
+            flex: 1;
+            padding: 8px 12px 20px;
+        }
+
+        .day-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 6px 0;
+            background: #f8fafc;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .day-item:hover {
+            background: #eef2ff;
+            transform: translateX(3px);
+        }
+
+        .day-item.active {
+            background: #e0e7ff;
+            border-color: #c7d2fe;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .day-check {
+            width: 24px;
+            height: 24px;
+            accent-color: #3b82f6;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .day-title {
+            font-weight: 600;
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .day-badge {
+            font-size: 0.7rem;
+            background: #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 40px;
+            color: #1e293b;
+        }
+
+        /* 右侧内容区 */
+        .content-main {
+            flex: 2.5;
+            min-width: 320px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 28px 32px;
+        }
+
+        .content-header {
+            border-bottom: 2px solid #eef2ff;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .content-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .complete-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .complete-btn.completed {
+            background: #10b981;
+        }
+
+        .complete-btn:hover {
+            transform: scale(0.96);
+            opacity: 0.9;
+        }
+
+        .learning-section {
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #fefce8;
+            border-left: 6px solid #facc15;
+            padding: 18px 20px;
+            border-radius: 20px;
+            margin-bottom: 28px;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card p, .card li {
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 16px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 16px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .target-box {
+            background: #e6f7ec;
+            border-left: 6px solid #2ecc71;
+            padding: 16px 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+
+        .target-box h4 {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #0b3b1f;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: 0;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        @media (max-width: 780px) {
+            body {
+                padding: 12px;
+            }
+            .content-main {
+                padding: 20px;
+            }
+            .plan-sidebar {
+                position: static;
+                max-height: none;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.75rem;
+            color: #62748c;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 左侧计划列表 -->
+    <div class="plan-sidebar">
+        <div class="sidebar-header">
+            <h1>📘 AI工程·学习轨迹</h1>
+            <p style="font-size:0.8rem; margin-top:6px;">基于 PythonLearning_Plan.md ｜ 每日打卡+进度记录</p>
+        </div>
+        <div class="progress-area">
+            <div class="progress-bar-bg">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-stats">
+                <span>📅 完成天数</span>
+                <span id="progressCount">0 / 28</span>
+            </div>
+        </div>
+        <div class="day-list" id="dayListContainer">
+            <!-- 动态渲染day列表 -->
+        </div>
+        <div style="padding: 12px 20px 20px; border-top:1px solid #edf2f7; font-size:0.7rem; color:#5b6e8c;">
+            💡 点击任意计划 → 查看详细教程 + 今日目标<br>
+            ✅ 勾选左侧复选框 → 自动保存进度
+        </div>
+    </div>
+
+    <!-- 右侧详细内容 -->
+    <div class="content-main" id="contentArea">
+        <div class="content-header">
+            <h2 id="currentDayTitle">Day 1</h2>
+            <button id="markCompleteBtn" class="complete-btn">✅ 标记今日完成</button>
+        </div>
+        <div id="detailContent">
+            <!-- 动态加载学习内容 -->
+            <div class="card">✨ 从左侧选择一天开始你的Python+AI之旅</div>
+        </div>
+    </div>
+</div>
+<footer>🔥 数据自动保存在浏览器中 | 按照《PythonLearning_Plan.md》定制 | 坚持每日编码</footer>
+
+<script>
+    // --------------------------------------------------------------
+    // 根据 PythonLearning_Plan.md 构建 Day1 ~ Day28 学习数据
+    // 包含 学习具体内容(step by step) + 当天完成目标
+    // --------------------------------------------------------------
+    const learningPlan = [
+        { // Day 0 index 0
+            day: 1,
+            title: "🚀 第一个程序 & 环境热身",
+            content: `
+                <div class="card">
+                    <h3>📖 学习内容</h3>
+                    <p>1️⃣ 确认Python环境与Trae编辑器运行正常。<br>
+                    2️⃣ 创建第一个Python文件 <code>hello.py</code>，使用<code>print()</code>输出。<br>
+                    3️⃣ 了解<code>#</code>注释，并运行脚本。</p>
+                    <div class="code-block">
+# hello.py
+print("Hello, Python!")
+print("我准备好了！")
+# 单行注释示例
+                    </div>
+                    <p>🔍 运行方式：Trae右上角 ▶️ 或终端输入 <code>python hello.py</code>。</p>
+                </div>
+                <div class="target-box">
+                    <h4>🎯 今日目标</h4>
+                    <p>✅ 成功运行hello.py，输出两行文字。<br>
+                    ✅ 将文件通过 git add/commit/push 同步到 GitHub 仓库。</p>
+                </div>
+            `,
+            targetSummary: "运行第一个Python程序，完成Git推送"
+        },
+        { day: 2, title: "📦 变量、整数、浮点数、字符串", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>掌握变量命名规则，整数(int)、浮点数(float)、字符串(str)的基本操作。</p>
+            <div class="code-block">
+age = 20                # 整数
+height = 1.75           # 浮点数
+name = "李华"           # 字符串
+print("姓名:", name, "年龄:", age, "身高:", height)
+next_age = age + 1
+print("明年", next_age)
+            </div>
+            <p>➕ 字符串拼接: <code>greeting = "你好，" + name</code></p></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>创建 <code>var_demo.py</code>，定义至少3种变量并打印；完成git提交。</p></div>
+        `, targetSummary: "定义变量并打印，理解基础类型" },
+        { day: 3, title: "📋 列表(list)增删改查", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>列表是可变序列，掌握索引、切片、append/insert/pop/remove。</p>
+            <div class="code-block">
+shopping = ["苹果", "香蕉"]
+shopping.append("橙子")      # 添加
+shopping.insert(1, "牛奶")
+shopping.remove("香蕉")
+print(shopping[0])           # 索引
+print(shopping[-1])
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>实现一个“购物清单管理器”：支持添加、删除、显示所有项。</p></div>
+        `, targetSummary: "熟练操作列表增删改查" },
+        { day: 4, title: "📚 字典(dict)键值对", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>字典存储映射关系，增删改查键值对。</p>
+            <div class="code-block">
+student = {"name": "小明", "score": 88}
+student["age"] = 19          # 新增
+student["score"] = 92        # 修改
+del student["age"]           # 删除
+print(student.get("name"))
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>创建一个学生字典，存储姓名、年龄、成绩，并实现更新成绩功能。</p></div>
+        `, targetSummary: "掌握字典基本操作" },
+        { day: 5, title: "⚖️ 条件判断 if/elif/else", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>分支结构，比较运算符，逻辑运算符。</p>
+            <div class="code-block">
+score = 85
+if score >= 90:
+    grade = "A"
+elif score >= 75:
+    grade = "B"
+else:
+    grade = "C"
+print("等级:", grade)
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>写一个成绩等级转换器，输入分数输出A~E等级，并处理非法输入。</p></div>
+        `, targetSummary: "掌握条件分支与逻辑" },
+        { day: 6, title: "🔁 for循环 & range", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>for遍历序列，range生成数字序列，break/continue。</p>
+            <div class="code-block">
+for i in range(1, 6):
+    print(f"第{i}次循环")
+fruits = ["苹果","香蕉","橘子"]
+for fruit in fruits:
+    print(fruit)
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>计算1~100的和，并输出所有偶数。</p></div>
+        `, targetSummary: "熟练使用for循环和range" },
+        { day: 7, title: "🎮 while循环 + 猜数字游戏", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>while循环条件控制，random模块生成随机数。</p>
+            <div class="code-block">
+import random
+secret = random.randint(1,100)
+guess = 0
+while guess != secret:
+    guess = int(input("猜数字:"))
+    if guess < secret: print("小了")
+    elif guess > secret: print("大了")
+print("恭喜!")
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>完成猜数字游戏，加入次数限制（最多7次）。</p></div>
+        `, targetSummary: "while+随机数，完成交互游戏" },
+        { day: 8, title: "🧩 函数定义与调用", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>def定义函数，参数传递，return返回值。</p>
+            <div class="code-block">
+def add(a, b):
+    return a + b
+def is_even(n):
+    return n % 2 == 0
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>写一个函数 greet(name, greeting="Hello") 返回完整问候语；并写一个判断质数的函数。</p></div>
+        `, targetSummary: "自定义函数并复用" },
+        { day: 9, title: "🎛️ 默认参数 & 关键字参数", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>默认参数简化调用，关键字参数顺序可变。</p>
+            <div class="code-block">
+def introduce(name, age=18):
+    print(f"{name} 年龄 {age}")
+introduce("王芳")          # 使用默认age
+introduce(age=20, name="李雷")
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>写一个创建个人档案函数，包含必填姓名、可选年龄/城市。</p></div>
+        `, targetSummary: "灵活使用默认参数" },
+        { day: 10, title: "🌟 *args 与 **kwargs", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>可变长度参数，*args接收元组，**kwargs接收字典。</p>
+            <div class="code-block">
+def sum_all(*nums):
+    return sum(nums)
+def show_info(**info):
+    for k,v in info.items():
+        print(f"{k}:{v}")
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>实现一个函数，接收任意多个学生分数，返回平均分。</p></div>
+        `, targetSummary: "处理不定长参数" },
+        { day: 11, title: "📂 文件读取 (open/read)", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>使用open读取txt，with语句自动关闭文件。</p>
+            <div class="code-block">
+with open("data.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+    print(content)
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>读取一个本地的文本文件，统计行数并打印。</p></div>
+        `, targetSummary: "安全读取文件" },
+        { day: 12, title: "✍️ 文件写入与追加", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>'w'写入覆盖，'a'追加内容。</p>
+            <div class="code-block">
+with open("log.txt", "a") as f:
+    f.write("新记录\\n")
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>实现一个简单的日记本，能写入新内容并保存。</p></div>
+        `, targetSummary: "文件写入与追加" },
+        { day: 13, title: "⚠️ 异常处理 try/except", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>捕获异常，防止程序崩溃。</p>
+            <div class="code-block">
+try:
+    num = int(input("输入数字:"))
+except ValueError:
+    print("请输入合法数字")
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>完善猜数字游戏，对非数字输入进行友好提示。</p></div>
+        `, targetSummary: "处理用户输入异常" },
+        { day: 14, title: "🗃️ JSON 序列化与反序列化", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>json.dump / json.load 存储字典或列表。</p>
+            <div class="code-block">
+import json
+data = {"name":"陈晨","scores":[88,92]}
+with open("student.json","w") as f:
+    json.dump(data,f)
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>将“通讯录”字典保存为contacts.json，并实现读取。</p></div>
+        `, targetSummary: "JSON持久化" },
+        { day: 15, title: "🏛️ 类与对象 (class)", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>定义类，属性，方法。__init__初始化。</p>
+            <div class="code-block">
+class Dog:
+    def __init__(self, name):
+        self.name = name
+    def bark(self):
+        return f"{self.name}汪汪"
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>创建Student类，包含姓名、学号，方法show_info()。</p></div>
+        `, targetSummary: "理解面向对象" },
+        { day: 16, title: "🔧 构造函数与 self", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>深入理解self，实例属性。</p>
+            <div class="code-block">
+class Car:
+    def __init__(self,brand,price):
+        self.brand = brand
+        self.price = price
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>添加方法discount()返回打折后价格。</p></div>
+        `, targetSummary: "熟练使用构造方法" },
+        { day: 17, title: "🧬 实例方法 / 类方法 / 静态方法", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>@classmethod, @staticmethod 使用场景。</p>
+            <div class="code-block">
+class Math:
+    @staticmethod
+    def add(x,y):
+        return x+y
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>写一个工具类，包含静态方法计算圆面积。</p></div>
+        `, targetSummary: "区分不同方法类型" },
+        { day: 18, title: "🔒 property 属性封装", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>使用@property实现getter/setter，控制属性访问。</p>
+            <div class="code-block">
+class Person:
+    @property
+    def age(self):
+        return self._age
+    @age.setter
+    def age(self,val):
+        if val>0: self._age=val
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>为Student类添加成绩属性，设置范围0~100。</p></div>
+        `, targetSummary: "属性封装与校验" },
+        { day: 19, title: "🌿 继承 (inheritance)", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>子类继承父类，super()调用父类方法。</p>
+            <div class="code-block">
+class Animal:
+    def speak(self): pass
+class Cat(Animal):
+    def speak(self):
+        return "喵"
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>定义Person父类，Student子类增加年级属性。</p></div>
+        `, targetSummary: "实现继承与重写" },
+        { day: 20, title: "🧩 组合 (Composition)", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>一个类包含另一个类的实例，“有一个”关系。</p>
+            <div class="code-block">
+class Engine: ...
+class Car:
+    def __init__(self):
+        self.engine = Engine()
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>构建Library和Book组合关系，实现馆藏管理。</p></div>
+        `, targetSummary: "组合优于继承实践" },
+        { day: 21, title: "📒 综合练习：类重写笔记本", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>运用OOP设计Note和Notebook类，支持增删改查，JSON保存。</p>
+            <div class="code-block">
+class Note:
+    def __init__(self,title,content):...
+class Notebook:
+    def add_note(self,note):...
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>实现命令行笔记本，可将笔记保存到文件。</p></div>
+        `, targetSummary: "完整OOP小项目" },
+        { day: 22, title: "🎲 random 模块进阶", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>random.choice, shuffle, sample 等。</p>
+            <div class="code-block">
+import random
+items = ["石头","剪刀","布"]
+print(random.choice(items))
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>实现一个随机抽奖程序，从名单中抽取三等奖3人。</p></div>
+        `, targetSummary: "随机数应用" },
+        { day: 23, title: "⏰ datetime 日期时间", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>获取当前时间，格式化，日期运算。</p>
+            <div class="code-block">
+from datetime import datetime, timedelta
+now = datetime.now()
+print(now.strftime("%Y-%m-%d"))
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>显示距离期末考试倒计时天数。</p></div>
+        `, targetSummary: "日期处理" },
+        { day: 24, title: "📁 os 模块与文件系统", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>os.listdir, os.path 操作文件和目录。</p>
+            <div class="code-block">
+import os
+files = [f for f in os.listdir('.') if f.endswith('.py')]
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>编写脚本，统计当前目录下所有Python文件总行数。</p></div>
+        `, targetSummary: "遍历文件系统" },
+        { day: 25, title: "🔍 re 正则表达式入门", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>match, search, findall 提取数字/邮箱等。</p>
+            <div class="code-block">
+import re
+text = "电话:123-4567"
+phone = re.search(r'\\d{3}-\\d{4}', text)
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>从一段文本中提取所有邮箱地址。</p></div>
+        `, targetSummary: "简单正则匹配" },
+        { day: 26, title: "✨ 列表推导式 & 生成式", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>简洁创建列表，条件过滤。</p>
+            <div class="code-block">
+squares = [x**2 for x in range(10) if x%2==0]
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>用列表推导式生成1~50内所有3的倍数。</p></div>
+        `, targetSummary: "列表推导式" },
+        { day: 27, title: "📝 综合复习与自测", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>回顾变量、循环、函数、文件、类，完成自测题。</p>
+            <p>推荐使用Trae生成20道选择题，检验掌握程度。</p></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>独立完成一个小型购物车系统（商品类+购物车类）。</p></div>
+        `, targetSummary: "整合知识小项目" },
+        { day: 28, title: "🎓 最终项目：学生成绩管理系统", content: `
+            <div class="card"><h3>📖 学习内容</h3><p>综合运用类、文件、异常、列表推导。实现增删改查学生、计算平均分、持久化JSON。</p>
+            <div class="code-block">
+class StudentManager:
+    def add_student(self, name, score):...
+    def save_to_file(self):...
+            </div></div>
+            <div class="target-box"><h4>🎯 今日目标</h4><p>完成成绩管理系统的全部功能，并上传GitHub作为里程碑。</p></div>
+        `, targetSummary: "里程碑项目" }
+    ];
+
+    // localStorage 存储完成状态 (dayId: 1~28)
+    let completedStatus = {};
+    let currentDay = 1;   // 当前查看的day
+
+    // 加载存储
+    function loadProgress() {
+        const stored = localStorage.getItem("python_learning_progress");
+        if(stored) {
+            completedStatus = JSON.parse(stored);
+        } else {
+            completedStatus = {};
+        }
+        updateProgressUI();
+    }
+
+    function saveProgress() {
+        localStorage.setItem("python_learning_progress", JSON.stringify(completedStatus));
+        updateProgressUI();
+    }
+
+    function updateProgressUI() {
+        const total = learningPlan.length;
+        let completedCount = 0;
+        for(let i=1; i<=total; i++) {
+            if(completedStatus[i]) completedCount++;
+        }
+        const percent = (completedCount/total)*100;
+        document.getElementById("progressFill").style.width = `${percent}%`;
+        document.getElementById("progressCount").innerText = `${completedCount} / ${total}`;
+        // 刷新左侧列表的对勾样式
+        renderDayList();
+        // 如果当前显示的那一天，完成状态变化，同步按钮文字
+        const btn = document.getElementById("markCompleteBtn");
+        if(btn && currentDay) {
+            if(completedStatus[currentDay]) {
+                btn.textContent = "✅ 已完成";
+                btn.classList.add("completed");
+            } else {
+                btn.textContent = "✅ 标记今日完成";
+                btn.classList.remove("completed");
+            }
+        }
+    }
+
+    // 渲染左侧列表
+    function renderDayList() {
+        const container = document.getElementById("dayListContainer");
+        if(!container) return;
+        let html = '';
+        learningPlan.forEach(plan => {
+            const dayNum = plan.day;
+            const isChecked = completedStatus[dayNum] || false;
+            const activeClass = (currentDay === dayNum) ? 'active' : '';
+            html += `
+                <div class="day-item ${activeClass}" data-day="${dayNum}">
+                    <input type="checkbox" class="day-check" data-day="${dayNum}" ${isChecked ? 'checked' : ''}>
+                    <span class="day-title">Day ${dayNum}：${plan.title}</span>
+                    <span class="day-badge">${plan.targetSummary.substring(0,12)}</span>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // 绑定点击事件（整行点击 + 复选框独立）
+        document.querySelectorAll('.day-item').forEach(item => {
+            const day = parseInt(item.getAttribute('data-day'));
+            item.addEventListener('click', (e) => {
+                if(e.target.classList && e.target.classList.contains('day-check')) {
+                    // 复选框点击单独处理
+                    e.stopPropagation();
+                    const cb = e.target;
+                    const dayVal = parseInt(cb.getAttribute('data-day'));
+                    completedStatus[dayVal] = cb.checked;
+                    saveProgress();
+                    if(currentDay === dayVal) updateProgressUI();
+                    return;
+                }
+                // 切换当前查看的day
+                currentDay = day;
+                renderDayList();      // 重新高亮
+                loadDetailContent(currentDay);
+                updateProgressUI();   // 更新按钮状态
+            });
+        });
+
+        // 单独处理复选框变化 (避免重复触发)
+        document.querySelectorAll('.day-check').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                e.stopPropagation();
+                const dayVal = parseInt(cb.getAttribute('data-day'));
+                completedStatus[dayVal] = cb.checked;
+                saveProgress();
+                if(currentDay === dayVal) {
+                    const btn = document.getElementById("markCompleteBtn");
+                    if(completedStatus[dayVal]) {
+                        btn.textContent = "✅ 已完成";
+                        btn.classList.add("completed");
+                    } else {
+                        btn.textContent = "✅ 标记今日完成";
+                        btn.classList.remove("completed");
+                    }
+                }
+            });
+        });
+    }
+
+    function loadDetailContent(day) {
+        const plan = learningPlan.find(p => p.day === day);
+        if(!plan) return;
+        document.getElementById("currentDayTitle").innerHTML = `Day ${day}：${plan.title}`;
+        document.getElementById("detailContent").innerHTML = plan.content;
+        // 更新标记按钮状态
+        const btn = document.getElementById("markCompleteBtn");
+        if(completedStatus[day]) {
+            btn.textContent = "✅ 已完成";
+            btn.classList.add("completed");
+        } else {
+            btn.textContent = "✅ 标记今日完成";
+            btn.classList.remove("completed");
+        }
+    }
+
+    // 标记完成按钮事件
+    function bindCompleteButton() {
+        const btn = document.getElementById("markCompleteBtn");
+        btn.addEventListener("click", () => {
+            if(!currentDay) return;
+            const newStatus = !completedStatus[currentDay];
+            completedStatus[currentDay] = newStatus;
+            saveProgress();
+            // 更新当前页面按钮样式
+            if(newStatus) {
+                btn.textContent = "✅ 已完成";
+                btn.classList.add("completed");
+            } else {
+                btn.textContent = "✅ 标记今日完成";
+                btn.classList.remove("completed");
+            }
+            renderDayList();   // 刷新左侧复选框
+        });
+    }
+
+    // 初始化
+    function init() {
+        loadProgress();
+        renderDayList();
+        currentDay = 1;
+        loadDetailContent(1);
+        bindCompleteButton();
+    }
+
+    init();
+</script>
+</body>
+</html>
