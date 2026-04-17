@@ -101,6 +101,10 @@ print(shopping[1:3])         # 切片
 # 修改
 shopping[0] = "草莓"
 print(shopping)""",
+            "expected_output": """苹果
+橙子
+['牛奶', '橙子']
+['草莓', '橙子']""",
             "target": """🎯 今日目标：
 ✅ 实现一个"购物清单管理器"
 ✅ 支持添加、删除、显示所有项
@@ -126,6 +130,9 @@ print(student.get("name"))   # 安全访问
 # 遍历
 for key, value in student.items():
     print(f"{key}: {value}")""",
+            "expected_output": """小明
+name: 小明
+score: 92""",
             "target": """🎯 今日目标：
 ✅ 创建一个学生字典，存储姓名、年龄、成绩
 ✅ 实现更新成绩功能
@@ -155,7 +162,9 @@ print("等级:", grade)
 
 # 逻辑运算符示例
 if score >= 60 and score <= 90:
-    print("成绩在60-90之间")""",
+    print("成绩在 60-90 之间")""",
+            "expected_output": """等级：B
+成绩在 60-90 之间""",
             "target": """🎯 今日目标：
 ✅ 写一个成绩等级转换器
 ✅ 输入分数输出 A~E 等级
@@ -190,6 +199,16 @@ print("总和:", total)
 # 输出偶数
 for i in range(2, 101, 2):
     print(i, end=" ")""",
+            "expected_output": """第 1 次循环
+第 2 次循环
+第 3 次循环
+第 4 次循环
+第 5 次循环
+苹果
+香蕉
+橘子
+总和：5050
+2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 54 56 58 60 62 64 66 68 70 72 74 76 78 80 82 84 86 88 90 92 94 96 98 100""",
             "target": """🎯 今日目标：
 ✅ 计算 1~100 的和
 ✅ 输出 1~100 内所有偶数
@@ -226,6 +245,13 @@ while guess != secret and attempts < 7:
 
 if attempts >= 7 and guess != secret:
     print(f"游戏结束，答案是{secret}")""",
+            "expected_output": """猜数字游戏开始！(1-100)
+猜一个数字：50
+大了！
+猜一个数字：25
+小了！
+猜一个数字：37
+恭喜！3 次猜中！""",
             "target": """🎯 今日目标：
 ✅ 完成猜数字游戏
 ✅ 加入次数限制（最多 7 次）
@@ -254,6 +280,9 @@ print(f"3 + 5 = {result}")
 
 print(f"4 是偶数吗？{is_even(4)}")
 print(f"7 是偶数吗？{is_even(7)}")""",
+            "expected_output": """3 + 5 = 8
+4 是偶数吗？True
+7 是偶数吗？False""",
             "target": """🎯 今日目标：
 ✅ 写一个函数 greet(name, greeting="Hello")
 ✅ 写一个判断质数的函数
@@ -280,6 +309,9 @@ introduce("李雷", age=20)
 
 # 关键字参数（顺序可变）
 introduce(city="上海", name="韩梅梅")""",
+            "expected_output": """大家好，我是王芳，今年 18 岁，来自北京
+大家好，我是李雷，今年 20 岁，来自北京
+大家好，我是韩梅梅，今年 18 岁，来自上海""",
             "target": """🎯 今日目标：
 ✅ 写一个创建个人档案函数
 ✅ 包含必填姓名、可选年龄/城市
@@ -308,6 +340,10 @@ print(sum_all(1, 2, 3, 4, 5))
 
 # 使用**kwargs
 show_info(name="小明", age=18, city="北京")""",
+            "expected_output": """15
+name: 小明
+age: 18
+city: 北京""",
             "target": """🎯 今日目标：
 ✅ 实现一个函数，接收任意多个学生分数
 ✅ 返回平均分、最高分、最低分
@@ -338,6 +374,15 @@ with open("data.txt", "r", encoding="utf-8") as f:
 with open("data.txt", "r", encoding="utf-8") as f:
     lines = f.readlines()
     print(f"共{len(lines)}行")""",
+            "expected_output": """（假设 data.txt 内容为：）
+第一行
+第二行
+第三行
+
+第一行
+第二行
+第三行
+共 3 行""",
             "target": """🎯 今日目标：
 ✅ 读取一个本地的文本文件
 ✅ 统计行数并打印
@@ -362,6 +407,7 @@ with open("log.txt", "w", encoding="utf-8") as f:
 with open("log.txt", "a", encoding="utf-8") as f:
     f.write("新记录\\n")
     f.write("又一条记录\\n")""",
+            "expected_output": """（文件 log.txt 被创建并写入内容）""",
             "target": """🎯 今日目标：
 ✅ 实现一个简单的日记本
 ✅ 能写入新内容并保存
@@ -395,6 +441,9 @@ try:
         content = f.read()
 except (FileNotFoundError, PermissionError) as e:
     print(f"文件操作失败：{e}")""",
+            "expected_output": """（假设输入 5）
+结果：2.0
+程序结束""",
             "target": """🎯 今日目标：
 ✅ 完善猜数字游戏
 ✅ 对非数字输入进行友好提示
@@ -430,6 +479,9 @@ with open("student.json", "r", encoding="utf-8") as f:
     loaded_data = json.load(f)
     print(f"姓名：{loaded_data['name']}")
     print(f"年龄：{loaded_data['age']}")""",
+            "expected_output": """保存成功！
+姓名：陈晨
+年龄：18""",
             "target": """🎯 今日目标：
 ✅ 将"通讯录"字典保存为 contacts.json
 ✅ 实现读取功能
@@ -466,6 +518,8 @@ with open("student.json", "r", encoding="utf-8") as f:
 my_dog = Dog("小白", 3)
 print(my_dog.info())
 print(my_dog.bark())""",
+            "expected_output": """小白，3 岁
+小白在汪汪叫""",
             "target": """🎯 今日目标：
 ✅ 创建 Student 类
 ✅ 包含姓名、学号属性
@@ -504,6 +558,9 @@ car2 = Car("奔驰", 600000)
 print(f"{car1.brand} 价格：{car1.price}")
 print(f"{car2.brand} 价格：{car2.price}")
 print(f"打 8 折后：{car1.discount(0.8)}")""",
+            "expected_output": """宝马 价格：500000
+奔驰 价格：600000
+打 8 折后：400000.0""",
             "target": """🎯 今日目标：
 ✅ 为 Car 类添加 discount() 方法
 ✅ 返回打折后价格
@@ -541,6 +598,9 @@ m = Math()
 print(m.add(3, 5))              # 实例方法
 print(Math.get_info())          # 类方法
 print(Math.multiply(4, 5))      # 静态方法""",
+            "expected_output": """8
+这是 Math 类
+20""",
             "target": """🎯 今日目标：
 ✅ 写一个工具类
 ✅ 包含静态方法计算圆面积
@@ -574,13 +634,12 @@ print(Math.multiply(4, 5))      # 静态方法""",
         if value > 0 and value < 150:
             self._age = value
         else:
-            print("❌ 年龄必须在 0-150 之间")
+            print(\"❌ 年龄必须在 0-150 之间\")
 
-p = Person("小明", 18)
-print(f"年龄：{p.age}")  # 自动调用 getter
-p.age = 20              # 自动调用 setter
-print(f"新年龄：{p.age}")
-p.age = 200             # 触发验证""",
+p = Person(\"小明\", 18)\nprint(f\"年龄：{p.age}\")  # 自动调用 getter\np.age = 20              # 自动调用 setter\nprint(f\"新年龄：{p.age}\")\np.age = 200             # 触发验证""",
+            "expected_output": """年龄：18
+新年龄：20
+❌ 年龄必须在 0-150 之间""",
             "target": """🎯 今日目标：
 ✅ 为 Student 类添加成绩属性
 ✅ 设置范围 0~100
@@ -622,6 +681,8 @@ dog = Dog("旺财")
 cat = Cat("咪咪")
 print(dog.speak())
 print(cat.speak())""",
+            "expected_output": """旺财汪汪汪
+咪咪喵喵喵""",
             "target": """🎯 今日目标：
 ✅ 定义 Person 父类
 ✅ Student 子类增加年级属性
@@ -658,6 +719,7 @@ class Car:
 # 使用组合
 my_car = Car("特斯拉", 500)
 print(my_car.start())""",
+            "expected_output": """特斯拉汽车：500 马力的发动机启动了""",
             "target": """🎯 今日目标：
 ✅ 构建 Library 和 Book 组合关系
 ✅ 实现馆藏管理
@@ -712,6 +774,10 @@ nb = Notebook("学习笔记")
 nb.add_note("Python", "Python 很有趣")
 nb.add_note("AI", "AI 很强大")
 nb.show_all()""",
+            "expected_output": """✅ 添加笔记：Python
+✅ 添加笔记：AI
+1. Python
+2. AI""",
             "target": """🎯 今日目标：
 ✅ 实现命令行笔记本
 ✅ 支持增删改查功能
@@ -745,6 +811,11 @@ print(f"获奖者：{winners}")
 # 生成随机数
 print(f"随机整数：{random.randint(1, 100)}")
 print(f"随机小数：{random.random()}")""",
+            "expected_output": """随机选择：橘子
+打乱后：['葡萄', '苹果', '香蕉', '橘子']
+获奖者：['葡萄', '香蕉']
+随机整数：42
+随机小数：0.123456789""",
             "target": """🎯 今日目标：
 ✅ 实现一个随机抽奖程序
 ✅ 从名单中抽取三等奖 3 人
@@ -779,6 +850,11 @@ d1 = datetime(2024, 12, 31)
 d2 = datetime(2025, 1, 1)
 diff = d2 - d1
 print(f"相差{diff.days}天")""",
+            "expected_output": """现在：2026-04-05 14:30:00
+日期：2026-04-05
+时间：14:30:00
+明天：2026-04-06
+相差 1 天""",
             "target": """🎯 今日目标：
 ✅ 显示距离期末考试倒计时天数
 ✅ 保存到 countdown.py"""
@@ -814,6 +890,16 @@ for f in py_files:
 # 创建目录
 os.makedirs('test_dir', exist_ok=True)
 print("\\n创建目录成功")""",
+            "expected_output": """当前目录文件：
+  learning_tracker.py
+  hello.py
+  ...
+
+Python 文件：['learning_tracker.py', 'hello.py']
+learning_tracker.py: 45678 字节
+hello.py: 56 字节
+
+创建目录成功""",
             "target": """🎯 今日目标：
 ✅ 编写脚本统计当前目录下所有 Python 文件总行数
 ✅ 保存到 file_counter.py"""
@@ -844,6 +930,9 @@ print(f"邮箱：{emails}")
 # 提取数字
 numbers = re.findall(r'\\d+', text)
 print(f"数字：{numbers}")""",
+            "expected_output": """电话：123-4567
+邮箱：['test@example.com']
+数字：['123', '4567']""",
             "target": """🎯 今日目标：
 ✅ 从一段文本中提取所有邮箱地址
 ✅ 保存到 regex_demo.py"""
@@ -878,6 +967,11 @@ print(f"字典：{square_dict}")
 gen = (i**2 for i in range(10))
 print(f"生成器：{gen}")
 print(next(gen))""",
+            "expected_output": """平方：[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
+偶数平方：[0, 4, 16, 36, 64]
+字典：{0: 0, 1: 1, 2: 4, 3: 9, 4: 16}
+生成器：<generator object <genexpr> at 0x...>
+0""",
             "target": """🎯 今日目标：
 ✅ 用列表推导式生成 1~50 内所有 3 的倍数
 ✅ 保存到 comprehension_demo.py"""
@@ -929,6 +1023,9 @@ cart.add_item(p1, 2)
 cart.add_item(p2, 3)
 cart.show()
 print(f"总计：{cart.total()}元")""",
+            "expected_output": """苹果 x2 = 10 元
+香蕉 x3 = 9 元
+总计：19 元""",
             "target": """🎯 今日目标：
 ✅ 独立完成一个小型购物车系统
 ✅ 包含商品类和购物车类
@@ -988,16 +1085,20 @@ class StudentManager:
         except FileNotFoundError:
             print("文件不存在")
 
-# 使用示例
+# 使用
 manager = StudentManager()
 manager.add_student("小明", 88)
 manager.add_student("小红", 92)
 print(f"平均分：{manager.average_score():.2f}")
 manager.save_to_file("students.json")""",
+            "expected_output": """✅ 添加学生：小明
+✅ 添加学生：小红
+平均分：90.00
+✅ 保存成功""",
             "target": """🎯 今日目标：
 ✅ 完成成绩管理系统的全部功能
 ✅ 增删改查学生
-✅ 计算平均分、最高分、最低分
+✅ 计算平均分
 ✅ 保存到 JSON 文件
 ✅ 上传 GitHub 作为里程碑
 ✅ 保存到 grade_manager.py"""
